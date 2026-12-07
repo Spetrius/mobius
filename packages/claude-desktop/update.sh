@@ -1,6 +1,6 @@
 #!/bin/bash
 # Bump claude-desktop to the newest version in Anthropic's apt repo.
-# Trust chain: pinned key fingerprint -> signed InRelease -> Packages sha256 -> .deb sha256.
+# Trust chain: pinned key fingerprint -> signed Release (InRelease or Release.gpg) -> Packages sha256 -> .deb sha256.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 base=https://downloads.claude.ai/claude-desktop
@@ -12,8 +12,15 @@ gpg --show-keys --with-colons "$tmp/key.asc" | grep -q "^fpr:::::::::$fpr:" \
   || { echo "signing key fingerprint mismatch" >&2; exit 1; }
 gpg --dearmor < "$tmp/key.asc" > "$tmp/key.gpg"
 
-curl -fsSL "$base/apt/stable/dists/stable/InRelease" -o "$tmp/InRelease"
-gpgv --keyring "$tmp/key.gpg" --output "$tmp/Release" "$tmp/InRelease"
+# Signed index: InRelease (clearsigned) where the repo has it, else Release + detached Release.gpg
+dist="$base/apt/stable/dists/stable"
+if curl -fsSL "$dist/InRelease" -o "$tmp/InRelease" 2>/dev/null; then
+    gpgv --keyring "$tmp/key.gpg" --output "$tmp/Release" "$tmp/InRelease"
+else
+    curl -fsSL "$dist/Release" -o "$tmp/Release"
+    curl -fsSL "$dist/Release.gpg" -o "$tmp/Release.gpg"
+    gpgv --keyring "$tmp/key.gpg" "$tmp/Release.gpg" "$tmp/Release"
+fi
 
 curl -fsSL "$base/apt/stable/dists/stable/main/binary-amd64/Packages" -o "$tmp/Packages"
 want="$(awk '/^SHA256:/{f=1;next} /^[A-Z]/{f=0} f && $3=="main/binary-amd64/Packages"{print $1}' "$tmp/Release")"
