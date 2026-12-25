@@ -2,7 +2,7 @@
 # Source: https://downloads.claude.ai/claude-desktop/apt/stable (signing key 31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE)
 # Bump with ./update.sh, which verifies the signed apt index before pinning the new sha256.
 pkgname=claude-desktop
-pkgver=18.35363.2
+pkgver=20.3155.1
 pkgrel=1
 pkgdesc='Claude desktop app (Chat, Cowork, Claude Code), official Anthropic Linux build'
 arch=('x86_64')
@@ -26,7 +26,7 @@ replaces=('claude-desktop-deb')
 conflicts=('claude-desktop-deb' 'claude-desktop-bin')
 options=('!strip' '!debug')
 source=("https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_${pkgver}_amd64.deb")
-sha256sums=('524f1235f3d5b49bcd7351569def75c5744155d81db4f1c2d05c42e94f40ea40')
+sha256sums=('b4182c37a38a98a48b48e0d578f4a5af97ec6994f9dc590a3487ee0ec4276a82')
 
 package() {
   bsdtar -xf data.tar.xz -C "$pkgdir"

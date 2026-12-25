@@ -2,7 +2,7 @@
 # Bump with ./update.sh (reads the stable channel and pins the manifest sha256).
 # The in-app auto-updater is turned off via managed settings; pacman owns updates.
 pkgname=claude-code
-pkgver=2.1.332
+pkgver=2.1.352
 pkgrel=1
 pkgdesc='Claude Code, the agentic coding CLI from Anthropic (native build)'
 arch=('x86_64')
@@ -18,7 +18,7 @@ optdepends=(
 options=('!strip' '!debug')
 _base=https://downloads.claude.ai/claude-code-releases
 source=("claude-${pkgver}::${_base}/${pkgver}/linux-x64/claude")
-sha256sums=('a2df1f41bb00250992926420d0063f89b127cb81abdd284dbefb80c50ff1d026')
+sha256sums=('8bc94a846d365351c589c3e249b3c15de0f4fa7b17e32b903ad137d9cfdfa2fa')
 noextract=("claude-${pkgver}")
 
 package() {

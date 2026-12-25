@@ -12,10 +12,13 @@ gpg --show-keys --with-colons "$tmp/key.asc" | grep -q "^fpr:::::::::$fpr:" \
   || { echo "signing key fingerprint mismatch" >&2; exit 1; }
 gpg --dearmor < "$tmp/key.asc" > "$tmp/key.gpg"
 
-# Signed index: InRelease (clearsigned) where the repo has it, else Release + detached Release.gpg
+# Signed index: InRelease (clearsigned) where it is there and verifies, else Release + detached
+# Release.gpg. Anthropic's InRelease has been missing (404) and has failed gpgv while Release.gpg
+# for the same index was good, so a bad InRelease is not fatal: the detached pair must verify.
 dist="$base/apt/stable/dists/stable"
-if curl -fsSL "$dist/InRelease" -o "$tmp/InRelease" 2>/dev/null; then
-    gpgv --keyring "$tmp/key.gpg" --output "$tmp/Release" "$tmp/InRelease"
+if curl -fsSL "$dist/InRelease" -o "$tmp/InRelease" 2>/dev/null \
+   && gpgv --keyring "$tmp/key.gpg" --output "$tmp/Release" "$tmp/InRelease" 2>/dev/null; then
+    :
 else
     curl -fsSL "$dist/Release" -o "$tmp/Release"
     curl -fsSL "$dist/Release.gpg" -o "$tmp/Release.gpg"
