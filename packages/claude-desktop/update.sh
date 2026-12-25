@@ -12,17 +12,28 @@ gpg --show-keys --with-colons "$tmp/key.asc" | grep -q "^fpr:::::::::$fpr:" \
   || { echo "signing key fingerprint mismatch" >&2; exit 1; }
 gpg --dearmor < "$tmp/key.asc" > "$tmp/key.gpg"
 
+# gpgv accepts a signature from any key in the keyring, and key.asc comes from the same host as the
+# index, so a keyring with an extra key in it must not be enough: every valid signature has to be
+# made by the pinned primary key (last field of VALIDSIG), and there has to be at least one.
+verify() {
+    gpgv --status-fd 3 --keyring "$tmp/key.gpg" "$@" 3> "$tmp/status" 2>/dev/null || return 1
+    awk -v fpr="$fpr" '$1=="[GNUPG:]" && $2=="VALIDSIG" { n++; if ($NF != fpr) bad=1 }
+                       END { exit !(n > 0 && !bad) }' "$tmp/status"
+}
+
 # Signed index: InRelease (clearsigned) where it is there and verifies, else Release + detached
 # Release.gpg. Anthropic's InRelease has been missing (404) and has failed gpgv while Release.gpg
 # for the same index was good, so a bad InRelease is not fatal: the detached pair must verify.
 dist="$base/apt/stable/dists/stable"
 if curl -fsSL "$dist/InRelease" -o "$tmp/InRelease" 2>/dev/null \
-   && gpgv --keyring "$tmp/key.gpg" --output "$tmp/Release" "$tmp/InRelease" 2>/dev/null; then
+   && verify --output "$tmp/Release" "$tmp/InRelease"; then
     :
 else
+    rm -f "$tmp/Release"
     curl -fsSL "$dist/Release" -o "$tmp/Release"
     curl -fsSL "$dist/Release.gpg" -o "$tmp/Release.gpg"
-    gpgv --keyring "$tmp/key.gpg" "$tmp/Release.gpg" "$tmp/Release"
+    verify "$tmp/Release.gpg" "$tmp/Release" \
+      || { echo "Release signature is not a good signature from $fpr" >&2; exit 1; }
 fi
 
 curl -fsSL "$base/apt/stable/dists/stable/main/binary-amd64/Packages" -o "$tmp/Packages"
