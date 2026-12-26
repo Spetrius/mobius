@@ -1,12 +1,12 @@
 # AUR packages rebuilt into the Mobius repo, in build order. Format: name commit
 # Pinned to an AUR git commit so builds are reproducible. Bump with: build/bump-aur.sh
-proton-ge-custom-bin cdb6611e7e838c9ebcda5c2c6344e9b98a26ec6b
+proton-ge-custom-bin a00c400bb8e8896ecdf93192ccf96ba50aaa997f
 cachyos-ananicy-rules-git 8223ff76a726fbdc798232b539f8e34efcd7f365
 paru f8bb12fcd306aef6a6a8f8790d63e729a76849c9
-limine-mkinitcpio-hook 6b3bca12270e19262ea509f0cde4cede6cf2e255
-limine-snapper-sync 9bb3e76aef7315cf45d20176b74a6c43d2afd567
-lmstudio-bin 0812a44e58115a6a3c181f973cd670b2db9ca06d
+limine-mkinitcpio-hook 301ac5cef641fb03b2a131db6cbb0cb28af912e1
+limine-snapper-sync 9a0b8edbb6b32205e6055833c71669f4e702b7e6
+lmstudio-bin f1a1711f69126dc8108fe0cdae5e58c0b19218b3
 bambustudio-bin 22976fb9566b6766e47f2456c248929a89f07851
-minecraft-launcher c6cac125f8cfc5d9a45e93b7f3ac9b01385dae23
-nvidia-580xx-utils a008e21bc4a0eb9f96d1bba6951d97e13e1f9ff4
+minecraft-launcher 4d5e5b7e36eb4557b3d033f26c80fd9e43b7db22
+nvidia-580xx-utils 7b6fe3fa1f0fc6af531f553c5be15d51c824f237
 lib32-nvidia-580xx-utils ba5d41b7a2b123ba2ad516b8c82f75028c640d8c
